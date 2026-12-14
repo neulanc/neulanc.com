@@ -10,6 +10,7 @@
 
 // Frontmatter
 import { getLocaleFromUrl } from '../../../i18n/utils';
+import '../../../styles/typography.css';
 import LanguageSwitcher from '../../../components/LanguageSwitcher.astro';
 import SiteFooter from '../../../components/SiteFooter.astro';
 import CookieConsent from '../../../components/CookieConsent.astro';
@@ -111,7 +112,6 @@ const navigationItems = [
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
       background:
         radial-gradient(circle at top left, rgba(0, 102, 204, 0.08), transparent 30%),
         radial-gradient(circle at top right, rgba(0, 170, 255, 0.07), transparent 26%),

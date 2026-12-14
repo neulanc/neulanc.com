@@ -1,129 +1,456 @@
 ---
-// -------------------
-// Title: main Page (https://neulanc.com/) 
-// Created: 01.10.2025
-// Last modified: 12.02.2026 by Michael Neuhold (neuhold-michael@neulanc.com)
-// Content: This file is the main page of the homepage and incldues literly everything.
-// -------------------
-
-// Frontmatter
+import { Image } from 'astro:assets';
+import '../styles/typography.css';
 import LanguageSwitcher from '../components/LanguageSwitcher.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import CookieConsent from '../components/CookieConsent.astro';
 import { getLocaleFromUrl } from '../i18n/utils';
-
-const content = {
-  de: {
-    description: 'Willkommen bei neulanc! Entdecke persönliche Profile und Portfolios auf Faces.',
-    heading: 'Willkommen bei neulanc!',
-    text: 'Diese Website befindet sich gerade im Aufbau. Du kannst aber bereits mein persönliches Portfolio besuchen:',
-    link: 'Portfolio von Michael Neuhold',
-  },
-  en: {
-    description: 'Welcome to neulanc! Discover personal profiles and portfolios on Faces.',
-    heading: 'Welcome to neulanc!',
-    text: 'This website is currently under construction, but you can already visit my personal portfolio:',
-    link: 'Michael Neuhold`s portfolio',
-  },
-} as const;
+import portrait from './faces/@neuhold-michael/assets/neuhold-michael_main-pic.jpg';
 
 const locale = getLocaleFromUrl(Astro.url);
-const t = content[locale];
+const isEnglish = locale === 'en';
+const languagePath = isEnglish ? '/en' : '';
+const homePath = `${languagePath}/`;
+const appsUrl = `${import.meta.env.DEV ? '/app' : 'https://app.neulanc.com'}${languagePath}/`;
+const portfolioUrl = `${import.meta.env.DEV ? '/faces' : 'https://faces.neulanc.com'}${languagePath}/@neuhold-michael/`;
+
+const copy = isEnglish ? {
+  description: 'Explore neulanc’s free browser tools and Michael Neuhold’s portfolio.',
+  status: 'Under construction',
+  heading: 'neulanc is taking shape. a concrete idea is missing',
+  intro: 'I’m still building this site. The apps and my portfolio are already open.',
+  destinations: 'Explore neulanc',
+  apps: 'Free browser tools',
+  appsDescription: 'Merge PDFs, track expenses, plan meals and keep a shopping list.',
+  appsAction: 'Explore apps',
+  portfolio: 'Portfolio',
+  portfolioDescription: 'My software projects, studies at TU Graz and life as a triathlete.',
+  portfolioAction: 'View portfolio',
+} : {
+  description: 'Entdecke die kostenlosen Browser-Tools von neulanc und das Portfolio von Michael Neuhold.',
+  status: 'Im Aufbau',
+  heading: 'neulanc nimmt Form an. A gscheide Idee fehlt mir',
+  intro: 'Ich arbeite noch an dieser Website. Die Apps und mein Portfolio kannst du schon besuchen.',
+  destinations: 'neulanc entdecken',
+  apps: 'Kostenlose Browser-Tools',
+  appsDescription: 'PDFs zusammenfügen, Ausgaben erfassen, Mahlzeiten planen und Einkaufslisten führen.',
+  appsAction: 'Apps entdecken',
+  portfolio: 'Portfolio',
+  portfolioDescription: 'Meine Softwareprojekte, mein Studium an der TU Graz und mein Alltag als Triathlet.',
+  portfolioAction: 'Portfolio ansehen',
+};
 ---
 
+<!doctype html>
 <html lang={locale}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content={t.description} />
-    
-    <!-- Favicon -->
+    <meta name="description" content={copy.description} />
+    <meta name="theme-color" content="#f5f7fb" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    
-    <!-- Open Graph / Facebook -->
+    <link rel="canonical" href={`https://neulanc.com${homePath}`} />
+    <link rel="alternate" hreflang="de" href="https://neulanc.com/" />
+    <link rel="alternate" hreflang="en" href="https://neulanc.com/en/" />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://neulanc.com/" />
+    <meta property="og:url" content={`https://neulanc.com${homePath}`} />
     <meta property="og:title" content="neulanc" />
-    <meta property="og:description" content={t.description} />
-    <meta property="og:image" content="https://neulanc.com/og-image.png" />
-    
-    <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content="https://neulanc.com/" />
-    <meta property="twitter:title" content="neulanc" />
-    <meta property="twitter:description" content={t.description} />
-    <meta property="twitter:image" content="https://neulanc.com/og-image.png" />
-    
+    <meta property="og:description" content={copy.description} />
+    <meta property="og:image" content="https://neulanc.com/web-app-manifest-512x512.png" />
+    <meta name="twitter:card" content="summary" />
     <title>neulanc</title>
-    <style>
-      * { box-sizing: border-box; }
-      body {
-        min-width: 320px;
-        min-height: 100vh;
-        margin: 0;
-        background:
-          radial-gradient(circle at 12% 0%, rgba(0, 102, 204, 0.09), transparent 28rem),
-          linear-gradient(180deg, #f8fbff, #fff 34rem);
-        color: #172b42;
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      }
-      .landing-topbar {
-        display: flex;
-        width: min(1120px, calc(100% - 40px));
-        margin: 0 auto;
-        padding: 1.25rem 0;
-        justify-content: flex-end;
-      }
-      .landing-main {
-        display: grid;
-        width: min(1120px, calc(100% - 40px));
-        min-height: 54vh;
-        margin: 0 auto;
-        align-content: center;
-        padding: 4rem 0 6rem;
-      }
-      .landing-main span {
-        color: #0870cf;
-        font-size: 0.72rem;
-        font-weight: 800;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-      }
-      .landing-main h1 {
-        max-width: 12ch;
-        margin: 0.8rem 0 1.15rem;
-        color: #0c2036;
-        font-size: clamp(2.7rem, 8vw, 6rem);
-        letter-spacing: -0.06em;
-        line-height: 0.98;
-      }
-      .landing-main p {
-        max-width: 58ch;
-        margin: 0;
-        color: #5b6e82;
-        font-size: 1.05rem;
-        line-height: 1.7;
-      }
-      .landing-main a {
-        color: #0066c2;
-        font-weight: 750;
-        text-underline-offset: 0.18em;
-      }
-    </style>
   </head>
   <body id="page-top">
     <header class="landing-topbar">
-      <LanguageSwitcher currentLocale={locale} currentPath={Astro.url.pathname} />
+      <a class="landing-brand" href={homePath}>
+        <img src="/web-app-manifest-192x192.png" alt="" width="40" height="40" />
+        <span>neulanc</span>
+      </a>
+      <LanguageSwitcher currentLocale={locale} currentPath="/" />
     </header>
+
     <main class="landing-main">
-      <span>neulanc</span>
-      <h1>{t.heading}</h1>
-      <p>{t.text} <a href="https://faces.neulanc.com/@neuhold-michael">{t.link}</a></p>
+      <section class="landing-hero" aria-labelledby="landing-title">
+        <div class="hero-copy">
+          <p class="build-status">{copy.status}</p>
+          <h1 id="landing-title">{copy.heading}</h1>
+          <p class="hero-intro">{copy.intro}</p>
+        </div>
+        <div class="blueprint" aria-hidden="true">
+          <div class="blueprint-frame">
+            <div class="blueprint-guide"></div>
+            <img src="/web-app-manifest-512x512.png" alt="" width="512" height="512" />
+          </div>
+        </div>
+      </section>
+
+      <nav class="destinations" aria-label={copy.destinations}>
+        <a class="destination destination-apps" href={appsUrl}>
+          <div class="destination-copy">
+            <span class="destination-label">neulanc Apps</span>
+            <h2>{copy.apps}</h2>
+            <p>{copy.appsDescription}</p>
+            <span class="destination-action">{copy.appsAction}</span>
+          </div>
+          <div class="app-tiles" aria-hidden="true">
+            <span class="app-tile tile-pdf">PDF</span>
+            <span class="app-tile tile-spend"><i></i><i></i><i></i></span>
+            <span class="app-tile tile-meal"><i></i></span>
+            <span class="app-tile tile-cart"><i></i></span>
+          </div>
+        </a>
+
+        <a class="destination destination-portfolio" href={portfolioUrl}>
+          <div class="destination-copy">
+            <span class="destination-label">{copy.portfolio}</span>
+            <h2>Michael Neuhold</h2>
+            <p>{copy.portfolioDescription}</p>
+            <span class="destination-action">{copy.portfolioAction}</span>
+          </div>
+          <div class="portrait-frame">
+            <Image src={portrait} alt="" width={320} format="webp" />
+          </div>
+        </a>
+      </nav>
     </main>
+
     <SiteFooter locale={locale} />
     <CookieConsent locale={locale} />
   </body>
 </html>
+
+<style>
+  :global(body) {
+    margin: 0;
+    background: #f5f7fb;
+    color: #141d2e;
+  }
+
+  .landing-topbar,
+  .landing-main {
+    width: min(1120px, calc(100% - 3rem));
+    margin-inline: auto;
+  }
+
+  .landing-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding-block: 1.15rem;
+  }
+
+  .landing-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: inherit;
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    text-decoration: none;
+  }
+
+  .landing-brand img {
+    display: block;
+    border-radius: 0.65rem;
+  }
+
+  .landing-brand:focus-visible,
+  .destination:focus-visible {
+    outline: 3px solid #0969c4;
+    outline-offset: 4px;
+  }
+
+  .landing-hero {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 33%;
+    align-items: center;
+    gap: 2rem;
+    overflow: hidden;
+    padding: clamp(2.5rem, 6vw, 4.5rem);
+    border: 1px solid #344d70;
+    border-radius: 1.5rem;
+    background: #122541;
+    color: #fff;
+  }
+
+  .build-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0;
+    color: #ffdc84;
+    font-size: 0.875rem;
+    font-weight: 750;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .build-status::before {
+    width: 1.6rem;
+    height: 0.6rem;
+    border-radius: 2px;
+    background: repeating-linear-gradient(-55deg, currentColor 0 4px, transparent 4px 8px);
+    content: '';
+  }
+
+  .hero-copy {
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-copy h1 {
+    max-width: 13ch;
+    margin: 0.95rem 0 1.15rem;
+    font-size: clamp(2.75rem, 6.7vw, 5.4rem);
+    font-weight: 800;
+    line-height: 0.99;
+    letter-spacing: -0.065em;
+    text-wrap: balance;
+  }
+
+  .hero-intro {
+    max-width: 42ch;
+    margin: 0;
+    color: #cfdaeb;
+    font-size: clamp(1rem, 1.8vw, 1.18rem);
+    line-height: 1.55;
+  }
+
+  .blueprint {
+    --grid-line: rgb(137 188 249 / 20%);
+    position: relative;
+    display: grid;
+    aspect-ratio: 1;
+    place-items: center;
+    border: 1px solid rgb(137 188 249 / 32%);
+    border-radius: 0.4rem;
+    background:
+      linear-gradient(var(--grid-line) 1px, transparent 1px) 50% 50% / 12.5% 12.5%,
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 50% 50% / 12.5% 12.5%,
+      #193456;
+  }
+
+  .blueprint-frame {
+    position: relative;
+    display: grid;
+    width: 70%;
+    aspect-ratio: 1;
+    place-items: center;
+    border: 1px dashed #789bc7;
+  }
+
+  .blueprint-guide {
+    position: absolute;
+    inset: 9%;
+    border: 1px solid rgb(144 192 251 / 47%);
+    border-radius: 50%;
+  }
+
+  .blueprint-frame::before,
+  .blueprint-frame::after {
+    position: absolute;
+    inset: -1px;
+    border: 2px solid #ffdc84;
+    content: '';
+  }
+
+  .blueprint-frame::before { clip-path: polygon(0 0, 14% 0, 14% 14%, 0 14%); }
+  .blueprint-frame::after { clip-path: polygon(86% 86%, 100% 86%, 100% 100%, 86% 100%); }
+
+  .blueprint img {
+    display: block;
+    width: 78%;
+    height: auto;
+    border-radius: 14%;
+    box-shadow: 0 0.85rem 2rem rgb(0 0 0 / 30%);
+    animation: mark-placement 1.25s cubic-bezier(0.2, 0.7, 0.25, 1) both;
+  }
+
+  @keyframes mark-placement {
+    from { opacity: 0; transform: translateY(-13%) rotate(-7deg); }
+    to { opacity: 1; transform: translateY(0) rotate(0); }
+  }
+
+  .destinations {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  .destination {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(4.5rem, 9.5vw, 7.5rem);
+    gap: clamp(0.75rem, 2vw, 1.5rem);
+    align-items: center;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border: 1px solid var(--card-border);
+    border-radius: 1.25rem;
+    background: var(--card-background);
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+  }
+
+  .destination-apps {
+    --card-background: #f2f8e9;
+    --card-border: #d7e4c9;
+    --card-accent: #31582e;
+  }
+
+  .destination-portfolio {
+    --card-background: #fff;
+    --card-border: #dce4ef;
+    --card-accent: #245ba1;
+  }
+
+  .destination:hover {
+    border-color: var(--card-accent);
+    box-shadow: 0 0.4rem 1.4rem rgb(20 29 46 / 8%);
+  }
+
+  .destination-label {
+    display: block;
+    color: var(--card-accent);
+    font-size: 0.875rem;
+    font-weight: 750;
+  }
+
+  .destination h2 {
+    margin: 0.4rem 0 0.55rem;
+    font-size: clamp(1.4rem, 2.8vw, 2.1rem);
+    line-height: 1.08;
+    letter-spacing: -0.045em;
+    overflow-wrap: anywhere;
+  }
+
+  .destination p {
+    margin: 0;
+    color: #43516a;
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+
+  .destination-action {
+    display: inline-block;
+    margin-top: 1rem;
+    color: var(--card-accent);
+    font-size: 0.94rem;
+    font-weight: 750;
+    text-decoration: underline;
+    text-underline-offset: 0.23em;
+  }
+
+  .app-tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8%;
+    align-self: center;
+    transform: rotate(-6deg);
+  }
+
+  .app-tile {
+    display: grid;
+    aspect-ratio: 1;
+    place-items: center;
+    border-radius: 23%;
+    box-shadow: 0 0.2rem 0.6rem rgb(20 29 46 / 12%);
+  }
+
+  .tile-pdf {
+    background: #f2b099;
+    color: #482719;
+    font-size: clamp(0.68rem, 1.2vw, 0.96rem);
+    font-weight: 850;
+  }
+
+  .tile-spend {
+    display: flex;
+    justify-content: center;
+    align-items: end;
+    gap: 7%;
+    background: #27302a;
+  }
+
+  .tile-spend i {
+    width: 11%;
+    height: 26%;
+    margin-bottom: 24%;
+    border-radius: 2px;
+    background: #d8ff5f;
+  }
+
+  .tile-spend i:nth-child(2) { height: 42%; background: #b7adff; }
+  .tile-spend i:nth-child(3) { height: 53%; background: #ffa881; }
+  .tile-meal { background: #dbe8bf; }
+  .tile-cart { background: #98c19e; }
+
+  .tile-meal i {
+    width: 48%;
+    aspect-ratio: 1;
+    border: 2px solid #31582e;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 3px #dbe8bf, inset 0 0 0 4px #31582e;
+  }
+
+  .tile-cart i {
+    width: 30%;
+    height: 18%;
+    transform: translateY(-12%) rotate(-45deg);
+    border-bottom: 2px solid #25492d;
+    border-left: 2px solid #25492d;
+  }
+
+  .portrait-frame {
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    border-radius: 0.9rem;
+    background: #dbe5f1;
+  }
+
+  .portrait-frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 36%;
+  }
+
+  @media (max-width: 800px) {
+    .destinations { grid-template-columns: 1fr; }
+    .destination { grid-template-columns: minmax(0, 1fr) clamp(4.25rem, 17vw, 7.5rem); }
+  }
+
+  @media (max-width: 600px) {
+    .landing-topbar,
+    .landing-main { width: calc(100% - 1.5rem); }
+
+    .landing-hero {
+      display: block;
+      padding: 1.75rem 1.25rem 2rem;
+    }
+
+    .hero-copy h1 { font-size: clamp(2.25rem, 10.5vw, 3.75rem); }
+
+    .blueprint {
+      position: absolute;
+      z-index: -1;
+      right: -3.2rem;
+      bottom: -3.5rem;
+      width: 12rem;
+      opacity: 0.24;
+      transform: rotate(-13deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .blueprint img { animation: none; }
+    .destination { transition: none; }
+  }
+</style>
