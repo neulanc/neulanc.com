@@ -2,7 +2,7 @@
 
 ## Overview
 
-neulanc is a static Astro site with a small PHP endpoint for optional SpendFlow synchronization. A single build produces directories used as separate Hostinger document roots.
+neulanc is a static Astro site with a small PHP relay for optional SpendFlow and CartTap synchronization. A single build produces directories used as separate Hostinger document roots.
 
 ```text
 Astro source
@@ -20,7 +20,7 @@ Astro source
 | `src/i18n/` | Locale detection and localized paths |
 | `src/pages/faces/@neuhold-michael/assets/` | Assets owned by the Michael Neuhold profile |
 | `public/` | Files copied unchanged into the build |
-| `public/app/api/` | SpendFlow's PHP sync relay and Apache rules |
+| `public/app/api/` | Encrypted sync endpoints and Apache rules |
 
 The main reusable shells are:
 
@@ -37,7 +37,7 @@ Most English route files are thin wrappers that render the corresponding shared 
 During local development, use path-based routes:
 
 - `/app/` and `/app/en/`
-- `/app/meldpdf/` and `/app/spendflow/`
+- `/app/meldpdf/`, `/app/spendflow/`, `/app/mealflow/` and `/app/carttap/`
 - `/faces/` and `/faces/en/`
 - `/faces/@neuhold-michael/`
 
@@ -61,6 +61,14 @@ Synchronization is optional:
 4. Pairing invitations expire after 60 seconds and can only be used once.
 
 The server cannot decrypt project content. Privacy behavior is documented publicly in the privacy page and must remain aligned with implementation changes.
+
+### MealFlow and CartTap
+
+The apps share browser storage on the app subdomain. MealFlow scales ingredients by the number of portions. For older saved recipes, the former base weight becomes one portion and existing plans are converted proportionally. CartTap lists have user-chosen names and can be created, reused, and deleted independently of MealFlow. Each week can contribute ingredient totals to an existing or newly created list. Totals from different weeks are tracked independently and combined with manual entries for display. Moving or disconnecting a week changes only its own contribution. An item's purchased state applies to the recorded requirement, so a change in amount puts it back on the open list.
+
+CartTap works locally by default. When an owner initiates sharing, the relay handles encrypted list data through `/api/korbklick.php` in its existing storage namespace. Either app can create and redeem a one-time invite. The list owner can add a MealFlow workspace to that list, making its recipes and plans accessible to all connected devices. The private MealFlow workspace is stored locally. Users can explicitly copy its recipes and scheduled meals into a list workspace. Copying a week already linked to that list transfers its ingredient source to the workspace to avoid duplicates.
+
+The browser encrypts shopping items, recipes, and weekly meal plans in one payload. Workspace quantities are derived from the merged recipe and plan records, so simultaneous additions to the same week remain visible on the shopping list. The PHP relay requires the workspace-aware client for upgraded lists to prevent older page versions from overwriting workspace data.
 
 ## Build and hosting
 

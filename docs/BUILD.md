@@ -63,6 +63,8 @@ SpendFlow synchronization also requires:
 
 No API secret needs to be configured: the relay creates its server secret in the private directory on first use.
 
+CartTap and MealFlow workspace sharing use the same relay through `public_html/app/api/korbklick.php`. PHP must also be able to create `korbklick-private/` beside `public_html/`. Deploy both PHP entry points with the matching browser assets so the relay can reject outdated clients for lists that include a workspace.
+
 ## Release check
 
 Before uploading:

@@ -13,6 +13,8 @@
 - **app.neulanc.com** — small privacy-focused browser tools
   - **MeldPDF** merges images and PDFs locally in the browser
   - **SpendFlow** visualizes finances locally with optional end-to-end encrypted sync
+  - **MealFlow** scales recipes by portions and shares recipes and meal plans through optional encrypted workspaces
+  - **CartTap** groups shopping items by store and supports optional meal plan integration and encrypted sharing
 - **faces.neulanc.com** — public profiles and portfolios
 - **German and English** routes from one shared component system
 
