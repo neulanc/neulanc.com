@@ -1,0 +1,203 @@
+---
+import type { Locale } from '../i18n/utils';
+import SharedListJoin from './SharedListJoin.astro';
+import SharedListShare from './SharedListShare.astro';
+import { MAX_RECIPE_NOTES } from '../food/model';
+import '../food/food.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = (de: string, en: string) => locale === 'de' ? de : en;
+const prefix = `${import.meta.env.DEV ? '/app' : ''}${locale === 'en' ? '/en' : ''}`;
+---
+
+<section class="food-app mealflow" data-mealflow data-locale={locale} data-shop={`${prefix}/carttap/`}>
+  <header class="food-hero">
+    <div>
+      <p class="food-kicker">{t('Rezepte & Wochenplan', 'Recipes & meal planner')}</p>
+      <h1>MealFlow</h1>
+      <p>{t('Rezepte speichern, Mengen umrechnen und den Einkauf planen.', 'Save recipes, scale quantities and plan your shopping.')}</p>
+    </div>
+    <a class="food-button" href={`${prefix}/carttap/`}>{t('Zu CartTap', 'Open CartTap')}</a>
+  </header>
+  <p class="food-note food-status" role="status" data-status></p>
+
+  <section class="food-panel food-stack" aria-labelledby="workspace-heading">
+    <h2 id="workspace-heading">{t('Arbeitsbereich', 'Workspace')}</h2>
+    <div class="food-bar">
+      <select class="food-input food-grow" data-workspace aria-labelledby="workspace-heading"></select>
+      <button class="food-button" type="button" data-open-join>{t('Einladung annehmen', 'Accept invite')}</button>
+      <button class="food-button food-primary" type="button" data-manage-workspace>{t('Teilen', 'Share')}</button>
+    </div>
+    <p class="food-note" data-workspace-note></p>
+    <div data-copy-plan hidden>
+      <button class="food-button" type="button" data-copy-private>{t('Private Rezepte und Pläne kopieren', 'Copy private recipes and plans')}</button>
+    </div>
+  </section>
+
+  <div class="food-grid food-items-head">
+    <section class="food-panel food-stack" aria-labelledby="week-heading">
+      <div class="food-bar food-between">
+        <h2 id="week-heading">{t('Wochenplan', 'Meal plan')}</h2>
+        <button class="food-button food-primary" type="button" data-add-meal>{t('+ Gericht', '+ Meal')}</button>
+      </div>
+      <div class="food-bar food-between food-plan-nav">
+        <div class="food-bar">
+          <button class="food-button food-icon" type="button" data-prev aria-label={t('Vorige Woche', 'Previous week')}>‹</button>
+          <strong data-week-label aria-live="polite"></strong>
+          <button class="food-button food-icon" type="button" data-next aria-label={t('Nächste Woche', 'Next week')}>›</button>
+        </div>
+        <button class="food-button" type="button" data-today>{t('Diese Woche', 'This week')}</button>
+      </div>
+      <ul class="food-list" data-meals></ul>
+      <p class="food-note food-empty" data-no-meals hidden>{t('Für diese Woche sind noch keine Gerichte geplant.', 'No meals planned for this week yet.')}</p>
+      <section class="food-stack food-line" aria-labelledby="totals-heading">
+        <h3 id="totals-heading">{t('Zutaten für diese Woche', 'Ingredients for this week')}</h3>
+        <ul class="food-list" data-totals></ul>
+        <p class="food-note" data-no-totals hidden>{t('Die Zutaten aller geplanten Gerichte werden hier zusammengerechnet.', 'The ingredients for all planned meals are added up here.')}</p>
+        <div class="food-stack" data-private-target>
+          <label class="food-field">{t('Einkaufsliste verknüpfen', 'Link a shopping list')}
+            <select class="food-input" data-target></select>
+          </label>
+          <p class="food-note">{t('Änderungen an dieser Woche aktualisieren die verknüpfte Liste automatisch.', 'Changes to this week automatically update the linked list.')}</p>
+        </div>
+        <label class="food-check-field" data-workspace-target hidden>
+          <input type="checkbox" data-workspace-groceries />
+          {t('Zutaten dieser Woche auf die Einkaufsliste übernehmen', 'Add this week’s ingredients to the shopping list')}
+        </label>
+        <div class="food-bar">
+          <a class="food-button" data-open-list hidden>{t('Liste öffnen', 'Open list')}</a>
+          <button class="food-button" type="button" data-create-list>{t('+ Neue Liste', '+ New list')}</button>
+        </div>
+      </section>
+    </section>
+
+    <section class="food-panel food-stack" aria-labelledby="recipes-heading">
+      <div class="food-bar food-between">
+        <h2 id="recipes-heading" data-recipes-title>{t('Meine Rezepte', 'My recipes')}</h2>
+        <button class="food-button food-primary" type="button" data-add-recipe>{t('+ Rezept', '+ Recipe')}</button>
+      </div>
+      <p class="food-note food-empty" data-no-recipes hidden>{t('Lege dein erstes Rezept an und trage die Zutaten für eine Portion ein.', 'Add your first recipe and enter the ingredients for one portion.')}</p>
+      <ul class="food-list" data-recipes></ul>
+    </section>
+  </div>
+
+  <dialog data-share-setup aria-labelledby="share-setup-heading">
+    <div class="food-bar food-between food-dialog-head">
+      <h2 id="share-setup-heading">{t('Arbeitsbereich teilen', 'Share workspace')}</h2>
+      <button class="food-button food-icon" type="button" data-close aria-label={t('Schließen', 'Close')}>×</button>
+    </div>
+    <form class="food-stack" data-share-setup-form>
+      <label class="food-field">{t('Einkaufsliste für den Arbeitsbereich', 'Shopping list for the workspace')}
+        <select class="food-input" name="list" autofocus></select>
+      </label>
+      <label class="food-field" data-share-new-list>{t('Name der neuen Liste', 'Name of the new list')}
+        <input class="food-input" name="name" maxlength="80" />
+      </label>
+      <label class="food-check-field" data-share-copy-option>
+        <input type="checkbox" name="copy" />
+        {t('Private Rezepte und Wochenpläne in den Arbeitsbereich kopieren', 'Copy private recipes and weekly plans into the workspace')}
+      </label>
+      <p class="food-note">{t('Verbundene Geräte können die Einkaufsliste, Rezepte und Wochenpläne dieses Arbeitsbereichs ansehen und bearbeiten.', 'Connected devices can view and edit this workspace’s shopping list, recipes, and weekly plans.')}</p>
+      <p class="food-note food-error" role="alert" data-share-setup-error></p>
+      <button class="food-button food-primary" type="submit">{t('Weiter zur Freigabe', 'Continue to sharing')}</button>
+    </form>
+  </dialog>
+
+  <dialog data-link-list-dialog aria-labelledby="link-list-heading">
+    <div class="food-bar food-between food-dialog-head">
+      <h2 id="link-list-heading">{t('Neue Einkaufsliste', 'New shopping list')}</h2>
+      <button class="food-button food-icon" type="button" data-close aria-label={t('Schließen', 'Close')}>×</button>
+    </div>
+    <form class="food-stack" data-link-list-form>
+      <label class="food-field">{t('Listenname', 'List name')}
+        <input class="food-input" name="name" maxlength="80" required autofocus />
+      </label>
+      <p class="food-note">{t('Die Liste wird mit dieser Woche verknüpft und bleibt in CartTap verfügbar.', 'The list is linked to this week and stays available in CartTap.')}</p>
+      <p class="food-note food-error" role="alert" data-link-list-error></p>
+      <button class="food-button food-primary" type="submit">{t('Erstellen und verknüpfen', 'Create and link')}</button>
+    </form>
+  </dialog>
+
+  <dialog data-editor aria-labelledby="editor-heading">
+    <div class="food-bar food-between food-dialog-head">
+      <h2 id="editor-heading" data-editor-title></h2>
+      <button class="food-button food-icon" type="button" data-close aria-label={t('Schließen', 'Close')}>×</button>
+    </div>
+    <form class="food-stack" data-recipe-form novalidate>
+      <label class="food-field">{t('Rezeptname', 'Recipe name')}
+        <input class="food-input" name="name" maxlength="80" required autofocus />
+      </label>
+      <div class="food-field">
+        <label for="recipe-yield">{t('Portionen für diese Zutaten', 'Portions these ingredients make')}</label>
+        <input class="food-input" id="recipe-yield" name="yield" inputmode="decimal" maxlength="23" required aria-describedby="yield-hint yield-error" />
+        <p class="food-field-error" id="yield-error" aria-live="polite" hidden></p>
+        <p class="food-note" id="yield-hint">{t('Trage die Zutaten für eine Portion ein oder passe die Anzahl an, wenn dein Rezept mehr ergibt.', 'Enter ingredients for one portion, or change the number if your recipe makes more.')}</p>
+      </div>
+      <h3>{t('Zutaten', 'Ingredients')}</h3>
+      <div class="food-stack" data-ingredients></div>
+      <div><button class="food-button" type="button" data-add-ingredient>{t('+ Zutat', '+ Ingredient')}</button></div>
+      <label class="food-field">{t('Rezeptnotizen (optional)', 'Recipe notes (optional)')}
+        <textarea class="food-input food-notes-input" name="notes" rows="4" maxlength={MAX_RECIPE_NOTES}
+          placeholder={t('Zubereitung, Backzeit oder Tipps', 'Cooking instructions, timings or tips')}></textarea>
+      </label>
+      <p class="food-note food-error" role="alert" data-recipe-error></p>
+      <div class="food-bar food-between">
+        <button class="food-button food-primary" type="submit">{t('Rezept speichern', 'Save recipe')}</button>
+        <button class="food-button food-danger" type="button" data-delete-recipe hidden>{t('Rezept löschen', 'Delete recipe')}</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog data-scaler aria-labelledby="scaler-heading">
+    <div class="food-bar food-between food-dialog-head">
+      <h2 id="scaler-heading" data-scaler-title></h2>
+      <button class="food-button food-icon" type="button" data-close aria-label={t('Schließen', 'Close')}>×</button>
+    </div>
+    <div class="food-stack">
+      <div class="food-field">
+        <label for="scale-portions">{t('Gewünschte Portionen', 'Portions to make')}</label>
+        <input class="food-input" id="scale-portions" data-scale-portions inputmode="decimal" maxlength="23" autofocus aria-describedby="scale-error" />
+        <p class="food-field-error" id="scale-error" data-scale-error aria-live="polite" hidden></p>
+      </div>
+      <ul class="food-list" data-scale-results aria-live="polite"></ul>
+      <div class="food-bar">
+        <button class="food-button food-primary" type="button" data-use-scale>{t('Zur gewählten Woche hinzufügen', 'Add to selected week')}</button>
+        <button class="food-button" type="button" data-edit-recipe>{t('Rezept bearbeiten', 'Edit recipe')}</button>
+      </div>
+      <section class="food-stack food-line" data-notes-panel hidden>
+        <h3>{t('Rezeptnotizen', 'Recipe notes')}</h3>
+        <p class="food-note food-recipe-notes" data-recipe-notes></p>
+      </section>
+    </div>
+  </dialog>
+
+  <dialog data-meal-editor aria-labelledby="meal-editor-heading">
+    <div class="food-bar food-between food-dialog-head">
+      <h2 id="meal-editor-heading" data-meal-title></h2>
+      <button class="food-button food-icon" type="button" data-close aria-label={t('Schließen', 'Close')}>×</button>
+    </div>
+    <form class="food-stack" data-meal-form novalidate>
+      <label class="food-field">{t('Rezept', 'Recipe')}
+        <select class="food-input" name="recipe" required autofocus></select>
+      </label>
+      <div class="food-field">
+        <label for="meal-portions">{t('Gewünschte Portionen', 'Portions to make')}</label>
+        <input class="food-input" id="meal-portions" name="portions" inputmode="decimal" maxlength="23" required aria-describedby="meal-portions-error" />
+        <p class="food-field-error" id="meal-portions-error" aria-live="polite" hidden></p>
+      </div>
+      <ul class="food-list" data-meal-results aria-live="polite"></ul>
+      <p class="food-note food-error" role="alert" data-meal-error></p>
+      <div class="food-bar food-between">
+        <button class="food-button food-primary" type="submit">{t('Im Wochenplan speichern', 'Save to meal plan')}</button>
+        <button class="food-button food-danger" type="button" data-remove-meal hidden>{t('Aus Plan entfernen', 'Remove from plan')}</button>
+      </div>
+    </form>
+  </dialog>
+  <SharedListShare locale={locale} workspaceOnly />
+  <SharedListJoin locale={locale} />
+</section>
+
+<script>
+  import { initMealFlow } from '../food/mealflow';
+  document.querySelectorAll<HTMLElement>('[data-mealflow]').forEach(initMealFlow);
+</script>

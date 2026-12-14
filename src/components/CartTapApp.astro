@@ -1,0 +1,122 @@
+---
+import type { Locale } from '../i18n/utils';
+import SharedListJoin from './SharedListJoin.astro';
+import SharedListShare from './SharedListShare.astro';
+import '../food/food.css';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = (de: string, en: string) => locale === 'de' ? de : en;
+const prefix = `${import.meta.env.DEV ? '/app' : ''}${locale === 'en' ? '/en' : ''}`;
+---
+
+<section class="food-app" data-carttap data-locale={locale} data-mealflow-url={`${prefix}/mealflow/`}>
+  <header class="food-hero">
+    <div>
+      <p class="food-kicker">{t('Einkaufslisten', 'Shopping lists')}</p>
+      <h1>CartTap</h1>
+      <p>{t('Antippen zum Hinzufügen. Abhaken beim Einkaufen.', 'Tap to add. Check off as you shop.')}</p>
+    </div>
+    <a class="food-button" data-open-mealflow href={`${prefix}/mealflow/`}>{t('Zu MealFlow', 'Open MealFlow')}</a>
+  </header>
+  <p class="food-note food-status" role="status" data-status></p>
+
+  <section class="food-panel food-stack" aria-labelledby="lists-heading">
+    <div class="food-bar food-between">
+      <h2 id="lists-heading">{t('Meine Listen', 'My lists')}</h2>
+      <div class="food-bar">
+        <button class="food-button" type="button" data-open-join>{t('Geteilte Liste verbinden', 'Connect a shared list')}</button>
+        <button class="food-button food-primary" type="button" data-new-list>{t('+ Neue Liste', '+ New list')}</button>
+      </div>
+    </div>
+    <p class="food-note food-empty" data-no-lists hidden>{t('Erstelle deine erste Liste und gib ihr einen Namen, etwa „Zuhause“ oder „Drogerie“.', 'Create your first list and give it a name, such as “Home” or “Drugstore”.')}</p>
+    <div class="food-bar" data-list-controls hidden>
+      <select class="food-input food-grow" data-list aria-label={t('Aktuelle Einkaufsliste', 'Current shopping list')}></select>
+      <button class="food-button" type="button" data-list-settings>{t('Verwalten', 'Manage')}</button>
+      <button class="food-button" type="button" data-share>{t('Teilen', 'Share')}</button>
+    </div>
+    <p class="food-note" data-sync-status hidden></p>
+    <form class="food-stack" data-add-form role="search" hidden>
+      <div class="food-bar">
+        <input class="food-input food-grow" type="search" name="product" maxlength="80"
+          placeholder={t('Artikel suchen oder hinzufügen', 'Find or add an item')}
+          aria-label={t('Artikel suchen oder hinzufügen', 'Find or add an item')} autocomplete="off" />
+        <a class="food-button food-shortcuts-link" href="#suggestions-heading">{t('Vorschläge', 'Suggestions')}</a>
+      </div>
+      <div class="food-bar">
+        <label class="food-field food-grow">{t('Menge (optional)', 'Quantity (optional)')}
+          <input class="food-input" name="quantity" maxlength="80" placeholder={t('z. B. 2 Packungen', 'e.g. 2 packs')} />
+        </label>
+        <label class="food-field food-grow">{t('Geschäft (optional)', 'Store (optional)')}
+          <input class="food-input" name="store" list="cart-stores" maxlength="80" placeholder={t('z. B. Billa', 'e.g. Tesco')} />
+        </label>
+      </div>
+      <div><button class="food-button food-primary" type="submit">{t('+ Hinzufügen', '+ Add')}</button></div>
+    </form>
+    <datalist id="cart-stores" data-stores></datalist>
+  </section>
+
+  <div class="food-grid food-items-head" data-list-content hidden>
+    <section class="food-panel food-stack" aria-labelledby="shopping-heading">
+      <h2 id="shopping-heading">{t('Zu kaufen', 'To buy')} <span class="food-note" data-open-count></span></h2>
+      <ul class="food-list" data-open-items></ul>
+      <p class="food-note food-empty" data-empty hidden>{t('Gerade ist nichts offen. Füge etwas hinzu oder tippe einen Vorschlag an.', 'Nothing left to buy. Add an item or tap a suggestion.')}</p>
+      <details class="food-line food-stack" data-done hidden>
+        <summary>{t('Gekauft', 'Bought')} <span class="food-note" data-done-count></span></summary>
+        <ul class="food-list food-items-head" data-done-items></ul>
+        <button class="food-button food-items-head" type="button" data-reopen-bought>{t('Alle wieder auf die Liste', 'Put all back on the list')}</button>
+      </details>
+    </section>
+    <section class="food-panel food-stack food-shortcuts" aria-labelledby="suggestions-heading">
+      <h2 id="suggestions-heading">{t('Schnell hinzufügen', 'Quick add')}</h2>
+      <div class="food-tile-grid" data-suggestions></div>
+      <p class="food-note" data-no-suggestions hidden>{t('Kein passender Vorschlag. Du kannst den Artikel direkt hinzufügen.', 'No matching suggestion. You can add this item directly.')}</p>
+    </section>
+  </div>
+
+  <dialog data-list-editor aria-labelledby="list-editor-heading">
+    <div class="food-bar food-between food-dialog-head">
+      <h2 id="list-editor-heading" data-list-title></h2>
+      <button class="food-button food-icon" type="button" data-close aria-label={t('Schließen', 'Close')}>×</button>
+    </div>
+    <form class="food-stack" data-list-form>
+      <label class="food-field">{t('Listenname', 'List name')}
+        <input class="food-input" name="name" maxlength="80" required autofocus />
+      </label>
+      <p class="food-note food-error" role="alert" data-list-error></p>
+      <div class="food-bar food-between">
+        <button class="food-button food-primary" type="submit">{t('Speichern', 'Save')}</button>
+        <button class="food-button food-danger" type="button" data-delete-list hidden>{t('Liste löschen', 'Delete list')}</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog data-item-editor aria-labelledby="item-editor-heading">
+    <div class="food-bar food-between food-dialog-head">
+      <h2 id="item-editor-heading" data-item-title></h2>
+      <button class="food-button food-icon" type="button" data-close aria-label={t('Schließen', 'Close')}>×</button>
+    </div>
+    <form class="food-stack" data-item-form>
+      <p class="food-note" data-plan-note hidden></p>
+      <label class="food-field">{t('Manuelle Menge oder Notiz', 'Manual quantity or note')}
+        <input class="food-input" name="amount" maxlength="80" placeholder={t('z. B. 2 Packungen', 'e.g. 2 packs')} autofocus />
+      </label>
+      <label class="food-field">{t('Geschäft (optional)', 'Store (optional)')}
+        <input class="food-input" name="store" list="cart-stores" maxlength="80" placeholder={t('z. B. Billa', 'e.g. Tesco')} />
+      </label>
+      <p class="food-note food-error" role="alert" data-item-error></p>
+      <div class="food-bar food-between">
+        <button class="food-button food-primary" type="submit">{t('Speichern', 'Save')}</button>
+        <button class="food-button food-danger" type="button" data-remove-item>{t('Manuellen Eintrag entfernen', 'Remove manual entry')}</button>
+      </div>
+    </form>
+  </dialog>
+
+  <SharedListShare locale={locale} />
+
+  <SharedListJoin locale={locale} />
+</section>
+
+<script>
+  import { initCartTap } from '../food/carttap';
+  document.querySelectorAll<HTMLElement>('[data-carttap]').forEach(initCartTap);
+</script>

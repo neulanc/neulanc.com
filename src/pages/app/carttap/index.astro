@@ -1,0 +1,17 @@
+---
+import AppLayout from '../../../components/AppLayout.astro';
+import CartTapApp from '../../../components/CartTapApp.astro';
+import { getLocaleFromUrl } from '../../../i18n/utils';
+
+const locale = getLocaleFromUrl(Astro.url);
+const de = locale === 'de';
+---
+
+<AppLayout
+  locale={locale}
+  path="/carttap/"
+  title={de ? 'CartTap – Die schnelle Einkaufsliste' : 'CartTap – Your quick shopping list'}
+  description={de ? 'Artikel mit einem Tipp hinzufügen und abhaken. Teile deine Einkaufsliste optional Ende-zu-Ende verschlüsselt.' : 'Tap to add and check off items. Optionally share your list with end-to-end encryption.'}
+>
+  <CartTapApp locale={locale} />
+</AppLayout>

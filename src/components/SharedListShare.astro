@@ -1,0 +1,43 @@
+---
+import type { Locale } from '../i18n/utils';
+
+const { locale, workspaceOnly = false } = Astro.props as { locale: Locale; workspaceOnly?: boolean };
+const t = (de: string, en: string) => locale === 'de' ? de : en;
+---
+
+<dialog data-share-dialog aria-labelledby="share-heading">
+  <div class="food-bar food-between food-dialog-head">
+    <h2 id="share-heading">{workspaceOnly ? t('Arbeitsbereich teilen', 'Share workspace') : t('Liste teilen', 'Share list')}</h2>
+    <button class="food-button food-icon" type="button" data-close aria-label={t('Schließen', 'Close')}>×</button>
+  </div>
+  <div class="food-stack">
+    <strong data-share-list></strong>
+    <p class="food-note">{t('Verbundene Geräte können gemeinsam hinzufügen und abhaken. Die Liste wird Ende-zu-Ende verschlüsselt synchronisiert.', 'Connected devices can add and check off items together. The list syncs with end-to-end encryption.')}</p>
+    <section class="food-stack food-line" data-workspace-settings hidden>
+      <h3>{t('MealFlow-Arbeitsbereich', 'MealFlow workspace')}</h3>
+      <p class="food-note">{t('Alle mit dieser Liste verbundenen Geräte können auch die Rezepte und Wochenpläne des Arbeitsbereichs ansehen und bearbeiten.', 'All devices connected to this list can also view and edit recipes and weekly plans in its workspace.')}</p>
+      <button class="food-button" type="button" data-enable-workspace>{t('Leeren MealFlow-Arbeitsbereich hinzufügen', 'Add an empty MealFlow workspace')}</button>
+      {!workspaceOnly && <a class="food-button" data-open-workspace hidden>{t('Arbeitsbereich öffnen', 'Open workspace')}</a>}
+    </section>
+    <label class="food-field" data-device-field>{t('Name dieses Geräts', 'Name this device')}
+      <input class="food-input" data-device-name maxlength="50" />
+    </label>
+    <button class="food-button food-primary" type="button" data-invite>{t('Einladung erstellen', 'Create invite')}</button>
+    <p class="food-note" data-member-note hidden>{t('Das Besitzergerät verwaltet Einladungen und Gerätezugriffe.', 'The owner device manages invitations and device access.')}</p>
+    <section class="food-stack food-line" data-invite-panel hidden>
+      <canvas data-qr role="img" aria-label={t('QR-Code zum Verbinden eines Geräts', 'QR code to connect a device')}></canvas>
+      <p class="food-note">{t('Einmalig einlösbar. Verbleibende Zeit:', 'Single use. Time left:')} <strong data-countdown></strong></p>
+      <input class="food-input" type="url" aria-label={t('Einladungslink', 'Invite link')} data-invite-url readonly />
+      <div class="food-bar">
+        <button class="food-button" type="button" data-copy>{t('Link kopieren', 'Copy link')}</button>
+        <button class="food-button" type="button" data-cancel-invite>{t('Einladung widerrufen', 'Cancel invite')}</button>
+      </div>
+    </section>
+    <section class="food-stack food-line" data-device-panel hidden>
+      <h3>{t('Verbundene Geräte', 'Connected devices')}</h3>
+      <ul class="food-list" data-devices></ul>
+    </section>
+    <button class="food-button food-danger" type="button" data-disconnect hidden></button>
+    <p class="food-note" role="status" data-share-status></p>
+  </div>
+</dialog>

@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /*
- * SpendFlow encrypted sync relay.
+ * Encrypted sync relay used by SpendFlow and CartTap.
  *
  * The browser owns the encryption key. This endpoint only stores AES-GCM
  * ciphertext and hashed, randomly generated device credentials. Pairing
@@ -92,7 +92,8 @@ function storage_root(): string
         }
         $cursor = $parent;
     }
-    $root = $privateParent . DIRECTORY_SEPARATOR . 'spendflow-private';
+    $namespace = defined('KORBKLICK_RELAY') ? 'korbklick' : 'spendflow';
+    $root = $privateParent . DIRECTORY_SEPARATOR . $namespace . '-private';
     foreach ([$root, $root . '/projects', $root . '/limits'] as $directory) {
         if (!is_dir($directory) && !mkdir($directory, 0700, true) && !is_dir($directory)) {
             fail(503, 'storage_unavailable');
@@ -306,12 +307,18 @@ $body = read_body();
 $action = isset($body['action']) && is_string($body['action']) ? $body['action'] : '';
 
 if ($action === 'health') {
-    respond(200, ['ok' => true, 'service' => 'spendflow-sync', 'version' => 1]);
+    $service = defined('KORBKLICK_RELAY') ? 'korbklick-sync' : 'spendflow-sync';
+    respond(200, ['ok' => true, 'service' => $service, 'version' => 1]);
 }
 
 $projectId = safe_id($body['projectId'] ?? null, 32, 64);
 $path = project_path($root, $projectId);
 $now = time();
+$cartTap = defined('KORBKLICK_RELAY');
+$clientVersion = in_array($body['clientVersion'] ?? null, [2, 3], true) ? $body['clientVersion'] : 1;
+$writesWorkspace = $cartTap && $clientVersion >= 2 && ($body['payloadVersion'] ?? 0) === 2;
+$requiredVersion = $cartTap && $clientVersion >= 3 && ($body['minClientVersion'] ?? 0) === 3
+    ? 3 : ($writesWorkspace ? 2 : 1);
 
 if ($action === 'create') {
     $deviceId = safe_id($body['deviceId'] ?? null, 20, 90);
@@ -346,6 +353,12 @@ if ($action === 'create') {
         'ownershipTransfers' => [],
         'recoveryHash' => token_hash($recoveryToken, $secret),
     ];
+    if ($writesWorkspace) {
+        $record['hasWorkspace'] = true;
+    }
+    if ($requiredVersion > 1) {
+        $record['minClientVersion'] = $requiredVersion;
+    }
     save_project($handle, $record);
     close_project($handle);
     respond(201, ['ok' => true, 'revision' => 1]);
@@ -362,6 +375,10 @@ if ($action === 'redeem') {
         save_project($handle, $record);
         close_project($handle);
         fail(410, 'invite_invalid_or_used');
+    }
+    if ($cartTap && ($record['minClientVersion'] ?? 1) > $clientVersion) {
+        close_project($handle);
+        fail(426, 'client_update_required');
     }
     if (count($record['devices'] ?? []) >= MAX_DEVICES) {
         close_project($handle);
@@ -429,6 +446,11 @@ if ($action === 'recover-owner') {
 
 [$handle, $record] = open_project($path);
 [$currentDeviceId, $currentDevice] = authorize($record, $secret);
+// Older clients can drop unsupported workspace fields when they merge a list.
+if ($cartTap && ($record['minClientVersion'] ?? 1) > $clientVersion) {
+    close_project($handle);
+    fail(426, 'client_update_required');
+}
 prune_invites($record, $now);
 prune_ownership_transfers($record, $now);
 $hasOwner = false;
@@ -455,6 +477,11 @@ if ($action === 'pull') {
 }
 
 if ($action === 'push') {
+    $hasWorkspace = $record['hasWorkspace'] ?? (($record['minClientVersion'] ?? 1) === 2);
+    if ($writesWorkspace && !$hasWorkspace && $currentRole !== 'owner') {
+        close_project($handle);
+        fail(403, 'owner_required');
+    }
     $cipher = validate_cipher($body['cipher'] ?? null);
     $baseRevision = filter_var($body['baseRevision'] ?? null, FILTER_VALIDATE_INT);
     if ($baseRevision === false || $baseRevision < 1) {
@@ -473,6 +500,15 @@ if ($action === 'push') {
     }
     $record['revision'] = (int) $record['revision'] + 1;
     $record['cipher'] = $cipher;
+    if ($writesWorkspace) {
+        $record['hasWorkspace'] = true;
+        if (!$hasWorkspace) {
+            $record['invites'] = [];
+        }
+    }
+    if ($requiredVersion > ($record['minClientVersion'] ?? 1)) {
+        $record['minClientVersion'] = $requiredVersion;
+    }
     $record['updatedAt'] = $now;
     save_project($handle, $record);
     close_project($handle);

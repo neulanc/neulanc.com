@@ -4,7 +4,7 @@ import { getLocaleFromUrl } from '../i18n/utils';
 
 const locale = getLocaleFromUrl(Astro.url);
 const tr = (de: string, en: string) => locale === 'de' ? de : en;
-const updated = locale === 'de' ? '2. November 2026' : '2 November 2026';
+const updated = locale === 'de' ? '11. Dezember 2026' : '11 December 2026';
 ---
 
 <LegalLayout
@@ -78,7 +78,8 @@ const updated = locale === 'de' ? '2. November 2026' : '2 November 2026';
   </section>
 
   <section>
-    <h2>{tr('4. Optionale verschlüsselte SpendFlow-Synchronisierung', '4. Optional encrypted SpendFlow sync')}</h2>
+    <h2>{tr('4. Optionale verschlüsselte Synchronisierung', '4. Optional encrypted synchronization')}</h2>
+    <h3>SpendFlow</h3>
     <p>{tr(
       'Die Synchronisierung ist standardmäßig deaktiviert und wird nur auf deine ausdrückliche Anforderung für ein einzelnes Projekt eingerichtet. Vor der Übertragung wird die Projektdatei mit AES-GCM im Browser Ende-zu-Ende verschlüsselt. Der Projektschlüssel verbleibt auf den verbundenen Geräten und wird beim Verbinden über den QR-Code im URL-Fragment übertragen; dieses Fragment wird bei einem normalen HTTP-Aufruf nicht an den Server gesendet. neulanc kann den Inhalt der Projektdatei daher technisch nicht im Klartext lesen.',
       'Sync is disabled by default and is set up for an individual project only at your explicit request. Before transmission, the project file is end-to-end encrypted in the browser using AES-GCM. The project key remains on connected devices and is transferred during pairing in the QR-code URL fragment; this fragment is not sent to the server in a normal HTTP request. neulanc therefore cannot technically read the project file in plaintext.'
@@ -98,6 +99,15 @@ const updated = locale === 'de' ? '2. November 2026' : '2 November 2026';
     <p>{tr(
       'Das erste Gerät ist das Besitzergerät. Nur dieses kann neue Geräte einladen, Gerätezugriffe widerrufen, den Besitzerzugang mit einem eine Minute gültigen Einmal-Code übertragen oder die Serverkopie löschen. Eine herunterladbare Recovery-Datei enthält den Projektschlüssel und einen hochentropischen Wiederherstellungsnachweis. Wer diese Datei besitzt, kann auf das Projekt zugreifen; sie ist daher vertraulich aufzubewahren. Nach einer Wiederherstellung oder einem Besitzerwechsel wird der Wiederherstellungsnachweis serverseitig ersetzt, sodass ältere Recovery-Dateien nicht erneut verwendet werden können.',
       'The first device is the owner device. Only it can invite new devices, revoke device access, transfer owner access using a one-time code valid for one minute, or delete the server copy. A downloadable recovery file contains the project key and a high-entropy recovery credential. Anyone who holds this file can access the project, so it must be kept confidential. After recovery or an ownership transfer, the server replaces the recovery credential so older recovery files cannot be reused.'
+    )}</p>
+    <h3>MealFlow &amp; CartTap</h3>
+    <p>{tr(
+      'MealFlow und CartTap speichern Rezepte, Wochenpläne und Einkaufslisten lokal. Der Besitzer kann für eine Liste die Freigabe aktivieren und ihr einen MealFlow-Arbeitsbereich hinzufügen. Die Einkaufsliste sowie Rezepte und Wochenpläne dieses Arbeitsbereichs werden Ende-zu-Ende verschlüsselt auf den verbundenen Geräten synchronisiert. Private Rezepte und Wochenpläne bleiben im Browser, bis du sie ausdrücklich in einen geteilten Arbeitsbereich kopierst. Auf Wunsch enthält die Einkaufsliste Zutaten und Mengen aus verknüpften Wochenplänen.',
+      'MealFlow and CartTap store recipes, weekly plans, and shopping lists locally. The owner can enable sharing for a list and add a MealFlow workspace. The list and the workspace’s recipes and weekly plans sync across connected devices with end-to-end encryption. Private recipes and weekly plans stay in the browser until you explicitly copy them into a shared workspace. The shopping list can include ingredients and quantities from linked weekly plans.'
+    )}</p>
+    <p>{tr(
+      'CartTap verwendet für die optionale Freigabe dasselbe Verschlüsselungs- und Einladungsverfahren und dieselben Arten von Verbindungsdaten wie oben beschrieben. Das Besitzergerät kann den Zugriff anderer Geräte widerrufen. Wenn das Besitzergerät die Freigabe beendet, wird die Serverkopie gelöscht. Kopien auf verbundenen Geräten bleiben dort lokal gespeichert.',
+      'For optional sharing, CartTap uses the encryption and pairing method and the types of connection data described above. The owner device can revoke access for other devices. When the owner device stops sharing, the server copy is deleted. Copies on connected devices remain stored locally.'
     )}</p>
   </section>
 

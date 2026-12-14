@@ -4,9 +4,10 @@ import { getLocalizedPath, type Locale } from '../i18n/utils';
 interface Props {
   currentLocale: Locale;
   currentPath: string;
+  pathPrefix?: string;
 }
 
-const { currentLocale, currentPath } = Astro.props;
+const { currentLocale, currentPath, pathPrefix = '' } = Astro.props;
 
 const languages = [
   { code: 'de', name: 'Deutsch', flag: '🇩🇪' },
@@ -15,10 +16,10 @@ const languages = [
 
 ---
 
-<div class="language-switcher">
+<div class="language-switcher" data-prefix={pathPrefix}>
   {languages.map(lang => (
     <a
-      href={getLocalizedPath(currentPath, lang.code as Locale)}
+      href={`${pathPrefix}${getLocalizedPath(currentPath, lang.code as Locale)}`}
       data-locale={lang.code}
       class:list={['lang-link', { active: currentLocale === lang.code }]}
       aria-label={`Switch to ${lang.name}`}
@@ -44,10 +45,13 @@ const languages = [
   const wantedLocale = savedLocale === 'de' || savedLocale === 'en' ? savedLocale : systemLocale;
   const currentLocale = document.documentElement.lang;
 
-  if (wantedLocale !== currentLocale) {
-    const pathWithoutLocale = window.location.pathname.replace(/^\/(de|en)(?=\/|$)/, '') || '/';
+  const joiningSharedList = window.location.hash.startsWith('#join=') || document.querySelector('[data-join-active]');
+  if (wantedLocale !== currentLocale && !joiningSharedList) {
+    const prefix = document.querySelector<HTMLElement>('.language-switcher')?.dataset.prefix ?? '';
+    const unprefixedPath = window.location.pathname.slice(prefix.length);
+    const pathWithoutLocale = unprefixedPath.replace(/^\/(de|en)(?=\/|$)/, '') || '/';
     const localizedPath = wantedLocale === 'de' ? pathWithoutLocale : `/en${pathWithoutLocale}`;
-    window.location.replace(`${localizedPath}${window.location.search}${window.location.hash}`);
+    window.location.replace(`${prefix}${localizedPath}${window.location.search}${window.location.hash}`);
   }
 </script>
 

@@ -1,0 +1,27 @@
+---
+import type { Locale } from '../i18n/utils';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = (de: string, en: string) => locale === 'de' ? de : en;
+---
+
+<dialog data-join-dialog aria-labelledby="join-heading">
+  <div class="food-bar food-between food-dialog-head">
+    <h2 id="join-heading">{t('Geteilte Liste verbinden', 'Connect a shared list')}</h2>
+    <button class="food-button food-icon" type="button" data-close aria-label={t('Schließen', 'Close')}>×</button>
+  </div>
+  <form class="food-stack" data-join-form>
+    <p class="food-note">{t('Die geteilte Liste wird in diesem Browser mit MealFlow und CartTap verbunden.', 'This connects the shared list to MealFlow and CartTap in this browser.')}</p>
+    <div class="food-stack" data-join-link-field>
+      <label class="food-field">{t('Einladungslink', 'Invite link')}
+        <input class="food-input" name="invite" type="url" autocomplete="off" spellcheck="false" maxlength="512" required />
+      </label>
+      <p class="food-note">{t('Erstelle auf dem Besitzergerät in MealFlow oder CartTap unter „Teilen“ einen neuen Link. Die Einladung ist einmalig und eine Minute gültig.', 'On the owner device, choose Share in MealFlow or CartTap to create a fresh link. The invite works once and is valid for one minute.')}</p>
+    </div>
+    <label class="food-field">{t('Name dieses Geräts', 'Name this device')}
+      <input class="food-input" name="device" maxlength="50" autocomplete="off" required />
+    </label>
+    <button class="food-button food-primary" type="submit">{t('Gerät verbinden', 'Connect device')}</button>
+    <p class="food-note" role="status" data-join-status></p>
+  </form>
+</dialog>

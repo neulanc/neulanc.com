@@ -1,0 +1,30 @@
+---
+import '../styles/typography.css';
+import { getLocaleFromUrl, getLocalizedPath } from '../i18n/utils';
+
+interface Props {
+  path: string;
+  name: string;
+}
+
+const { path, name } = Astro.props;
+const locale = getLocaleFromUrl(Astro.url);
+const localized = getLocalizedPath(path, locale);
+const destination = `${import.meta.env.DEV ? '/app' : ''}${localized}`;
+---
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="canonical" href={`https://app.neulanc.com${localized}`} />
+    <title>{name}</title>
+  </head>
+  <body>
+    <a id="app-destination" href={destination}>{locale === 'de' ? `Zu ${name}` : `Open ${name}`}</a>
+    <script>
+      const link = document.querySelector<HTMLAnchorElement>('#app-destination')!;
+      window.location.replace(`${link.href}${window.location.search}${window.location.hash}`);
+    </script>
+  </body>
+</html>

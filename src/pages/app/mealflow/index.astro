@@ -1,0 +1,17 @@
+---
+import AppLayout from '../../../components/AppLayout.astro';
+import MealFlowApp from '../../../components/MealFlowApp.astro';
+import { getLocaleFromUrl } from '../../../i18n/utils';
+
+const locale = getLocaleFromUrl(Astro.url);
+const de = locale === 'de';
+---
+
+<AppLayout
+  locale={locale}
+  path="/mealflow/"
+  title={de ? 'MealFlow – Rezepte und Wochenplan' : 'MealFlow – Recipes and meal planner'}
+  description={de ? 'Rezepte speichern, Zutaten auf die gewünschte Portionsanzahl umrechnen und den Wocheneinkauf planen.' : 'Save recipes, scale ingredients by portions, and plan your weekly shopping.'}
+>
+  <MealFlowApp locale={locale} />
+</AppLayout>
